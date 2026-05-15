@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MY JOURNEY THROUGH BMSIT - through space and time</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --accent: #00FFB3;
+      --violet: #8A2BE2;
+      /* Bold Purple */
+      --violet-bright: #9932CC;
+      /* Bold Bright Purple */
+      --gold: #FFD166;
+      --red: #FF6B6B;
+      --bg: #02020A;
+      --text: #EEE8FF;
+      --muted: rgba(238, 232, 255, 0.45);
+      --card-bg: rgba(8, 4, 20, 0.88);
+      --card-border: rgba(138, 43, 226, 0.3);
+      /* Match bold purple */
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    #scroll-driver {
+      height: 1400vh;
+      position: relative;
+    }
+
+    /* increased to handle 12 cards */
+    #three-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #ui-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #hero {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    #hero h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, #fff 0%, var(--violet-bright) 45%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.08;
+      margin-bottom: 1rem;
+    }
+
+    #hero p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 2.8rem;
+    }
+
+    .scroll-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .scroll-hint .arrow {
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, transparent, var(--violet-bright));
+      animation: pulse-down 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-down {
+
+      0%,
+      100% {
+        opacity: .25;
+        transform: scaleY(.75) translateY(-4px)
+      }
+
+      50% {
+        opacity: 1;
+        transform: scaleY(1) translateY(0)
+      }
+    }
+
+    .milestone-card {
+      position: absolute;
+      pointer-events: none;
+      width: min(440px, 86vw);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 30px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      opacity: 0;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      box-shadow: 0 0 60px rgba(138, 43, 226, 0.1), 0 8px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .milestone-card.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .milestone-card.left {
+      left: clamp(18px, 4vw, 70px);
+      top: 50%;
+      transform: translateY(calc(-50% + 24px)) scale(0.95);
+    }
+
+    .milestone-card.left.active {
+      transform: translateY(-50%) scale(1);
+    }
+
+    .milestone-card.right {
+      right: clamp(18px, 4vw, 70px);
+      top: 50%;
+      transform: translateY(calc(-50% + 24px)) scale(0.95);
+    }
+
+    .milestone-card.right.active {
+      transform: translateY(-50%) scale(1);
+    }
+
+    .milestone-card.center {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, calc(-50% + 24px)) scale(0.95);
+      border-color: var(--violet);
+      box-shadow: 0 0 80px rgba(138, 43, 226, 0.2), 0 8px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .milestone-card.center.active {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Winner flairs */
+    .card-winner-1 {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 60px rgba(255, 209, 102, 0.25), 0 8px 40px rgba(0, 0, 0, 0.8) !important;
+    }
+
+    .card-winner-3 {
+      border-color: var(--violet-bright) !important;
+      box-shadow: 0 0 50px rgba(153, 50, 204, 0.25), 0 8px 40px rgba(0, 0, 0, 0.8) !important;
+    }
+
+    .card-year {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: var(--violet-bright);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 20px;
+      margin-bottom: 11px;
+      font-weight: 500;
+    }
+
+    .tag-origin {
+      background: rgba(0, 255, 179, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 255, 179, 0.28);
+    }
+
+    .tag-lesson {
+      background: rgba(255, 209, 102, 0.1);
+      color: var(--gold);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+    }
+
+    .tag-turning {
+      background: rgba(138, 43, 226, 0.12);
+      color: var(--violet-bright);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+    }
+
+    .tag-growth {
+      background: rgba(0, 255, 179, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 255, 179, 0.28);
+    }
+
+    .tag-future {
+      background: rgba(138, 43, 226, 0.12);
+      color: var(--violet-bright);
+      border: 1px solid rgba(138, 43, 226, 0.3);
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    /* Tabs System */
+    .card-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 15px 0 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 6px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      color: var(--accent);
+    }
+
+    .tab-pane {
+      display: none;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #d0d0d0;
+      min-height: 60px;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .link-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.75rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+    }
+
+    .link-pill:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--accent);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    #chapter-label {
+      position: absolute;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', serif;
+      font-size: 0.73rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
+
+    #progress-bar {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    #progress-track {
+      width: 130px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, var(--accent), var(--violet-bright));
+      transition: width 0.15s ease;
+      border-radius: 2px;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 35%, rgba(2, 2, 10, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+
+      .milestone-card.left,
+      .milestone-card.right {
+        left: 50% !important;
+        right: auto !important;
+        transform: translate(-50%, calc(-50% + 24px)) scale(0.95) !important;
+        top: 62% !important;
+        width: 88vw;
+      }
+
+      .milestone-card.left.active,
+      .milestone-card.right.active {
+        transform: translate(-50%, -50%) scale(1) !important;
+      }
+    }
+
+    .takeaway-card {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: rgba(10, 10, 25, 0.85);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 12px;
+      padding: 20px 30px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 0.95rem;
+      text-align: center;
+      width: min(340px, 85vw);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255,209,102,0.1);
+      z-index: 100;
+    }
+    .takeaway-card.active {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .takeaway-title {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .takeaway-text {
+      font-style: italic;
+      color: #d0d0d0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <a href="index.html"
+    style="position:fixed; top:20px; left:20px; z-index:100; color:#fff; text-decoration:none; font-family:'Cinzel',serif; border:1px solid rgba(255,255,255,0.2); padding:8px 16px; border-radius:20px; font-size:0.8rem; background:rgba(0,0,0,0.5);">←
+    Back</a>
+
+  <div id="scroll-driver"></div>
+  <canvas id="three-canvas"></canvas>
+
+  <div id="ui-layer">
+    <div id="vignette"></div>
+    <div id="chapter-label"></div>
+
+    <div id="hero">
+      <h1>MY JOURNEY THROUGH BMSIT</h1>
+      <p>Through space and time</p>
+      <div class="scroll-hint">
+        <span>Scroll to travel</span>
+        <div class="arrow"></div>
+      </div>
+    </div>
+
+    <!-- 0 -->
+    <div class="milestone-card left" id="card-0">
+      <div class="card-year">22/12/2024</div>
+      <span class="card-tag tag-origin">Ideation</span>
+      <div class="card-title">Code Red 2025</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 0)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 0)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 0)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-0">Smart Glasses (Concept). Status: Ideation Phase. Hardware
+          foundry begins. <br><br>
+          <a href="https://1drv.ms/p/c/507c6cb14887717e/IQC9SBivXg86TZkidFATwmpNATGFrDvTIAQiC95VP146OUo?e=TF2xtW"
+            target="_blank" style="color:var(--accent); text-decoration:underline;">Click to view the PPT</a>
+        </div>
+        <div class="tab-pane" id="tab-media-0">Only ideation done, no media</div>
+        <div class="tab-pane" id="tab-github-0"><a href="#" class="link-pill">No repo created for this project</a></div>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <div class="milestone-card right" id="card-1">
+      <div class="card-year">27/02/2025</div>
+      <span class="card-tag tag-turning">Hackathon</span>
+      <div class="card-title">Neuronova-BMSIT</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 1)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 1)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 1)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-1">AI Deforestation &amp; Biodiversity Risk Platform. Protecting
+          nature through AI(TEAM LEAD).</div>
+        <div class="tab-pane" id="tab-media-1">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/nn img 1.jpg" alt="Neuronova Media 1"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/nn img 2.jpg" alt="Neuronova Media 2"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/nn img 3.jpg" alt="Neuronova Media 3"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/nn image 4.jpg" alt="Neuronova Media 4"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-1"><a href="https://github.com/njhari-07/detectdeforestation"
+            target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="milestone-card left" id="card-2">
+      <div class="card-year">07/04/2025</div>
+      <span class="card-tag tag-lesson">Workshop</span>
+      <div class="card-title">EDOCK Workshop (RVCE)</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 2)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 2)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 2)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-2">Building scalable tech for B2C and B2B by EDOCK by Arshdeep
+          Singh.</div>
+        <div class="tab-pane" id="tab-media-2">No media associated available.</div>
+        <div class="tab-pane" id="tab-github-2"><a href="#" class="link-pill">No repo created (hackathon upcoming)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="milestone-card right" id="card-3">
+      <div class="card-year">11/04/2025</div>
+      <span class="card-tag tag-turning">Hackathon</span>
+      <div class="card-title">Healthcare Hackathon</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 3)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 3)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 3)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-3">Healthcare platform developed specifically for people in 2 tier
+          and 3 tier cities.</div>
+        <div class="tab-pane" id="tab-media-3">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px;">
+            <img src="assets/images/rv1.jpg" alt="Healthcare Platform 1"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/rv2.jpg" alt="Healthcare Platform 2"
+              style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+          <a href="https://canva.link/1f7rcjwpn0lfbna" target="_blank"
+            style="color:var(--accent); text-decoration:underline;">Click to view the Presentation (PPT)</a>
+        </div>
+        <div class="tab-pane" id="tab-github-3"><a href="https://github.com/njhari-07/healthcareplatform"
+            target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="milestone-card left" id="card-4">
+      <div class="card-year">23/09/2025</div>
+      <span class="card-tag tag-turning">Hackathon</span>
+      <div class="card-title">SIH 2025</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 4)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 4)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 4)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-4">Smart Tourist Safety System utilizing AI, Geofencing, and
+          Blockchain.</div>
+        <div class="tab-pane" id="tab-media-4">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/SIH1.png" alt="SIH 2025 Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/SIH2.png" alt="SIH 2025 Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-4"><a href="https://github.com/njhari-07/travsafe" target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="milestone-card right" id="card-5">
+      <div class="card-year">Oct-Nov 2025</div>
+      <span class="card-tag tag-origin">Outreach</span>
+      <div class="card-title">Project STEMSetGo!</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 5)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 5)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 5)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-5">IoT Smart Dustbin Outreach program at Sai Shankara Vidya Shala.
+        </div>
+        <div class="tab-pane" id="tab-media-5">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/ssg 1.jpeg" alt="STEMSetGo Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/ssg 2.jpeg" alt="STEMSetGo Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/ssg 3.jpeg" alt="STEMSetGo Media 3" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-5"><a href="#" class="link-pill">No repository for this project</a></div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="milestone-card left card-winner-3" id="card-6">
+      <div class="card-year">23/11/2025</div>
+      <span class="card-tag tag-growth" style="color:var(--violet-bright); border-color:var(--violet-bright)">3rd Place
+        Winner</span>
+      <div class="card-title">SprintX 2k25 — FocusFlow</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 6)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 6)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 6)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-6">AI Student Productivity system. First major victory. <a
+            href="https://youtu.be/nschsG1qTXo?si=HPyQlI_6XV38UEOA" target="_blank" style="color:var(--violet-bright)">YouTube Demo</a></div>
+        <div class="tab-pane" id="tab-media-6">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px;">
+            <img src="assets/images/sx1.png" alt="SprintX Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/sx2.jpeg" alt="SprintX Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/sx3.jpeg" alt="SprintX Media 3" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/sx4.jpeg" alt="SprintX Media 4" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+          <a href="https://youtu.be/nschsG1qTXo?si=HPyQlI_6XV38UEOA" target="_blank" style="color:var(--violet-bright); text-decoration:underline;">Click to view YouTube Demo</a>
+        </div>
+        <div class="tab-pane" id="tab-github-6"><a href="https://github.com/njhari-07/FocusFlow" target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="milestone-card right" id="card-7">
+      <div class="card-year">25/02/2026</div>
+      <span class="card-tag tag-lesson">Masterclass</span>
+      <div class="card-title">Bengaluru AI&amp;ML Masterclass</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 7)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 7)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 7)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-7">The Great Bengaluru AI&amp;ML masterclass organized by BRI.
+        </div>
+        <div class="tab-pane" id="tab-media-7">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/bri1.jpeg" alt="Masterclass Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/bri2.jpeg" alt="Masterclass Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/bri3.jpeg" alt="Masterclass Media 3" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/bri4.jpeg" alt="Masterclass Media 4" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-7"><a href="#" class="link-pill">No repository for this masterclass</a></div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="milestone-card left card-winner-1" id="card-8">
+      <div class="card-year">23/03/2026</div>
+      <span class="card-tag tag-future" style="color:var(--gold); border-color:var(--gold)">1st Place Winner</span>
+      <div class="card-title">SDP: Agentic AI</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 8)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 8)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 8)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-8">5days , infinite learning , 1 hackathon win - built an AI governance platform</div>
+        <div class="tab-pane" id="tab-media-8">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/sdp1.jpeg" alt="SDP Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/sdp2.jpeg" alt="SDP Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/sdp3.jpeg" alt="SDP Media 3" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-8"><a href="#" class="link-pill">Git repo currently unavailable</a></div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="milestone-card right" id="card-9">
+      <div class="card-year">24/04/2026</div>
+      <span class="card-tag tag-lesson">Project</span>
+      <div class="card-title">CodeStorm (Unlox)</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 9)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 9)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 9)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-9">Personal RAG System with multi-format support. Orchestrating AI
+          workflows.</div>
+        <div class="tab-pane" id="tab-media-9">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/cs1.png" alt="CodeStorm Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/cs2.png" alt="CodeStorm Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-9"><a href="https://github.com/njhari-07/notebooklmreplica" target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="milestone-card left" id="card-10">
+      <div class="card-year">30/04/2026</div>
+      <span class="card-tag tag-turning">4th Place</span>
+      <div class="card-title">Astra Defence Expo</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 10)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 10)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 10)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-10">100% Offline Tactical Mapping System (0 API Keys). Tactical
+          engineering at its peak.</div>
+        <div class="tab-pane" id="tab-media-10">
+          <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px;">
+            <img src="assets/images/astra1.jpeg" alt="Astra Media 1" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/astra2.jpeg" alt="Astra Media 2" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/astra3.jpeg" alt="Astra Media 3" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+            <img src="assets/images/astra4.jpeg" alt="Astra Media 4" style="height: 150px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-github-10"><a href="https://github.com/praju455/Voice-Controlled-GIS" target="_blank" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div class="milestone-card center" id="card-11">
+      <div class="card-year">Future</div>
+      <span class="card-tag tag-future">Vision</span>
+      <div class="card-title">Total Expertise</div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'synopsis', 11)">Synopsis</button>
+        <button class="tab-btn" onclick="switchTab(event, 'media', 11)">Media</button>
+        <button class="tab-btn" onclick="switchTab(event, 'github', 11)">GitHub</button>
+      </div>
+      <div class="card-content">
+        <div class="tab-pane active" id="tab-synopsis-11">Whether starting from zero or scaling at the top, the goal is
+          peak performance in every domain.</div>
+        <div class="tab-pane" id="tab-media-11">Media coming soon...</div>
+        <div class="tab-pane" id="tab-github-11"><a href="#" class="link-pill">View Repository</a></div>
+      </div>
+    </div>
+
+    <div id="progress-bar">
+      <span>Origin</span>
+      <div id="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+      <span>Infinity</span>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    window.switchTab = function (e, tabName, index) {
+      const card = e.target.closest('.milestone-card');
+      card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      card.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      card.querySelector('#tab-' + tabName + '-' + index).classList.add('active');
+    };
+
+    const canvas = document.getElementById('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x02020A, 1);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x02020A, 0.008);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 350);
+
+    // Smoothed out curve to prevent loops/knots
+    const pathPoints = [
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.7, -0.2, -20),
+      new THREE.Vector3(-0.7, 0.2, -40),
+      new THREE.Vector3(0.5, -0.1, -60),
+      new THREE.Vector3(-0.5, 0.3, -80),
+      new THREE.Vector3(0.7, -0.2, -100),
+      new THREE.Vector3(-0.7, 0.1, -120),
+      new THREE.Vector3(0, 0, -140),
+    ];
+    const curve = new THREE.CatmullRomCurve3(pathPoints);
+
+    function createStarTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.2, 'rgba(255, 255, 255, 0.8)');
+      grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(32, 32, 32, 0, Math.PI * 2);
+      ctx.fill();
+      return new THREE.CanvasTexture(canvas);
+    }
+    const starTex = createStarTexture();
+
+    function makeStarLayer(count, spread, size) {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * spread;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * spread * 0.6;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * spread - 50;
+        const rr = Math.random();
+        if (rr < 0.65) { col[i * 3] = 0.88; col[i * 3 + 1] = 0.91; col[i * 3 + 2] = 1.0; }
+        else if (rr < 0.82) { col[i * 3] = 1.0; col[i * 3 + 1] = 0.93; col[i * 3 + 2] = 0.78; }
+        else { col[i * 3] = 0.78; col[i * 3 + 1] = 0.65; col[i * 3 + 2] = 1.0; }
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mat = new THREE.PointsMaterial({ size, vertexColors: true, map: starTex, transparent: true, opacity: 0.9, sizeAttenuation: true, depthWrite: false });
+      const pts = new THREE.Points(geo, mat);
+      scene.add(pts);
+      return { pts, mat };
+    }
+    const starL1 = makeStarLayer(5000, 240, 0.20);
+    const starL2 = makeStarLayer(3000, 340, 0.10);
+    const starL3 = makeStarLayer(1500, 420, 0.06);
+
+    const ringGeo = new THREE.TorusGeometry(3.5, 0.026, 14, 90);
+    const ringMeshes = [];
+
+    for (let i = 0; i < 170; i++) {
+      const t = i / 170;
+      const pt = curve.getPoint(t);
+      const tg = curve.getTangent(t);
+      const hue = 0.47 + t * 0.30;
+      const lit = 0.58 + 0.20 * Math.sin(i * 0.38);
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color().setHSL(hue, 0.92, lit),
+        transparent: true,
+        opacity: 0.32 + 0.20 * Math.sin(i * 0.28),
+      });
+      const ring = new THREE.Mesh(ringGeo, mat);
+      ring.position.copy(pt);
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg.normalize());
+      ring.userData.baseHue = hue;
+      ring.userData.baseLit = lit;
+      scene.add(ring);
+      ringMeshes.push(ring);
+    }
+
+    scene.add(new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 300, 0.055, 8, false),
+      new THREE.MeshBasicMaterial({ color: 0x8A2BE2, transparent: true, opacity: 0.75 }) /* Bold purple tube */
+    ));
+    scene.add(new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 300, 0.022, 6, false),
+      new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.45 })
+    ));
+
+    // 12 nodes distributed smoothly along path
+    const nodeTs = [0.05, 0.12, 0.19, 0.26, 0.33, 0.40, 0.47, 0.54, 0.61, 0.68, 0.75, 0.85];
+    const nodeColors = [0x00FFB3, 0xFFD166, 0x8A2BE2, 0xFF2222, 0x00FFB3, 0x8A2BE2, 0xFFD166, 0x9932CC, 0xFFD166, 0x8A2BE2, 0xFF2222, 0xFFFFFF];
+    const nodeMeshes = [], glowMeshes = [];
+
+    nodeTs.forEach((nt, i) => {
+      const pt = curve.getPoint(nt);
+      const node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 24, 24),
+        new THREE.MeshBasicMaterial({ color: nodeColors[i] })
+      );
+      node.position.copy(pt);
+      scene.add(node);
+      nodeMeshes.push(node);
+
+      [{ r1: 0.30, r2: 0.55, base: 0.42 }, { r1: 0.62, r2: 0.74, base: 0.14 }].forEach(g => {
+        const gm = new THREE.Mesh(
+          new THREE.RingGeometry(g.r1, g.r2, 44),
+          new THREE.MeshBasicMaterial({ color: nodeColors[i], transparent: true, opacity: g.base, side: THREE.DoubleSide })
+        );
+        gm.position.copy(pt);
+        gm.userData.baseOpacity = g.base;
+        gm.userData.idx = i;
+        scene.add(gm);
+        glowMeshes.push(gm);
+      });
+    });
+
+    const planetDefs = [
+      { t: 0.14, dx: 8, dy: 4, r: 0.85, col: 0x2266FF, ringCol: 0x6699FF, hasRing: false, speed: 0.28, orb: 2.8, name: 'Curiosity' },
+      { t: 0.31, dx: -9, dy: -2, r: 1.3, col: 0xE06030, ringCol: 0xFFAA55, hasRing: true, speed: 0.17, orb: 2.0, name: 'Ambition' },
+      { t: 0.67, dx: 9, dy: 2, r: 0.72, col: 0x44DDAA, ringCol: 0x99FFCC, hasRing: false, speed: 0.44, orb: 2.1, name: 'Rebirth' },
+      { t: 0.83, dx: -8, dy: 3, r: 1.55, col: 0x8A2BE2, ringCol: 0x9932CC, hasRing: true, speed: 0.21, orb: 2.4, name: 'Vision' },
+    ];
+
+    const planetObjs = planetDefs.map((pd, pi) => {
+      const base = curve.getPoint(pd.t).clone();
+      base.x += pd.dx; base.y += pd.dy;
+      const planet = new THREE.Mesh(
+        new THREE.SphereGeometry(pd.r, 36, 36),
+        new THREE.MeshBasicMaterial({ color: pd.col })
+      );
+      planet.position.copy(base);
+      scene.add(planet);
+
+      const atmo = new THREE.Mesh(
+        new THREE.SphereGeometry(pd.r * 1.22, 32, 32),
+        new THREE.MeshBasicMaterial({ color: pd.col, transparent: true, opacity: 0.07, side: THREE.BackSide })
+      );
+      atmo.position.copy(base);
+      scene.add(atmo);
+
+      if (pd.hasRing) {
+        const pr = new THREE.Mesh(
+          new THREE.RingGeometry(pd.r * 1.6, pd.r * 2.6, 72),
+          new THREE.MeshBasicMaterial({ color: pd.ringCol, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+        );
+        pr.rotation.x = Math.PI * 0.32;
+        planet.add(pr);
+      }
+
+      const oPts = [];
+      for (let a = 0; a <= 80; a++) {
+        const ang = (a / 80) * Math.PI * 2;
+        oPts.push(new THREE.Vector3(base.x + Math.cos(ang) * pd.orb, base.y + Math.sin(ang) * pd.orb * 0.38, base.z));
+      }
+      scene.add(new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(oPts),
+        new THREE.LineBasicMaterial({ color: pd.ringCol, transparent: true, opacity: 0.14 })
+      ));
+      return { planet, atmo, base, ...pd };
+    });
+
+    function spawnNebula(pos, col, sz) {
+      for (let l = 0; l < 5; l++) {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(sz * (0.4 + l * 0.12), sz * (0.35 + l * 0.10)),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.014 - l * 0.002, side: THREE.DoubleSide, depthWrite: false })
+        );
+        m.position.set(
+          pos.x + (Math.random() - .5) * sz * .20,
+          pos.y + (Math.random() - .5) * sz * .18,
+          pos.z + (Math.random() - .5) * sz * .10
+        );
+        m.rotation.z = Math.random() * Math.PI;
+        m.userData.nebula = true;
+        scene.add(m);
+      }
+    }
+    // Push nebulae well off the path so camera never flies through them
+    spawnNebula(curve.getPoint(0.18).clone().add(new THREE.Vector3(22, 8, 2)), 0x2244FF, 22);
+    spawnNebula(curve.getPoint(0.44).clone().add(new THREE.Vector3(-20, 6, 2)), 0xFF3300, 18);
+    spawnNebula(curve.getPoint(0.72).clone().add(new THREE.Vector3(20, -7, 2)), 0x8A2BE2, 20);
+
+    (function () {
+      const n = 3500;
+      const geo = new THREE.BufferGeometry();
+      const pp = new Float32Array(n * 3), cc = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const tt = Math.random(), pt = curve.getPoint(tt);
+        pp[i * 3] = pt.x + (Math.random() - .5) * 16;
+        pp[i * 3 + 1] = pt.y + (Math.random() - .5) * 16;
+        pp[i * 3 + 2] = pt.z + (Math.random() - .5) * 7;
+        const c = new THREE.Color().setHSL(0.68 + Math.random() * .2, 0.82, 0.52);
+        cc[i * 3] = c.r; cc[i * 3 + 1] = c.g; cc[i * 3 + 2] = c.b;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+      scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.12, map: starTex, depthWrite: false, vertexColors: true, transparent: true, opacity: 0.58, sizeAttenuation: true })));
+    })();
+
+    const TOTAL_CARDS = 12;
+    const cards = document.querySelectorAll('.milestone-card');
+    const hero = document.getElementById('hero');
+    const chapEl = document.getElementById('chapter-label');
+    const progEl = document.getElementById('progress-fill');
+
+    const chapters = ['Code Red', 'Neuronova', 'EDOCK', 'Healthcare', 'SIH 2025', 'STEMSetGo!', 'SprintX', 'Masterclass', 'Agentic AI', 'CodeStorm', 'Astra Expo', 'Total Expertise'];
+    const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+    const takeawayTexts = [
+      "Ideas need to be feasible for ground level implementation and we should always maintain the slide limit.",
+      "Leading a team is quite tactical, collective opinions need to be addressed, should always be confident with the project.",
+      "EDOCK workshop - learnt the numerous ways to scale an idea into a working business prototype.",
+      "Addressing core demographic users is important. If we're addressing agonies of rural area people, we have to keep infrastructure availability as a major concern.",
+      "Tourism holds vast market value and we had great exposure while building this platform... grateful to my team for making it a memorable one.",
+      "A wonderful initiative of which I was a part of... teaching kids and learning is the best experience that one could ever get in life.",
+      "Our first Major win which made us feel special and motivated us to get into better projects.",
+      "Accompanied by my cousin, one of the best experiences. Had a wonderful time learning AI from its core history to the very present year.",
+      "Worthy learning experience concluded with a hackathon in which I first ever built a standalone application on my own. Hard work and a great team were the enhancing factors of this week-long journey.",
+      "Built a multi-model RAG system that could ingest data in various forms and answer domain specific questions. A single outdated model was set as default even while hosting which should've been rectified — that could've been the barrier to a top 3 place.",
+      "We gave our 100% but weren't able to reach top 3. As always, was grateful to a wonderful team who complimented one another in the best possible manner."
+    ];
+    const takeawayTs = [0.085, 0.155, 0.225, 0.295, 0.365, 0.435, 0.505, 0.575, 0.645, 0.715, 0.80];
+    
+    function createMoonTexture(phase) {
+      const cvs = document.createElement('canvas');
+      cvs.width = 128; cvs.height = 128;
+      const ctx = cvs.getContext('2d');
+      const cx = 64, cy = 64, r = 50;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip();
+      ctx.fillStyle = 'rgba(255, 209, 102, 0.9)'; ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      const offset = r - (phase * 2 * r);
+      ctx.arc(cx + offset, cy, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.restore();
+      return new THREE.CanvasTexture(cvs);
+    }
+
+    const takeawaySprites = [];
+    takeawayTs.forEach((t, i) => {
+      const phase = (i + 1) / (takeawayTs.length + 1);
+      const tex = createMoonTexture(phase);
+      const mat = new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, depthWrite: false });
+      const sprite = new THREE.Sprite(mat);
+      const pt = curve.getPoint(t);
+      const tan = curve.getTangent(t);
+      const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0,1,0)).normalize();
+      sprite.position.copy(pt).add(right.multiplyScalar((i % 2 === 0 ? 1 : -1) * 2.2)).add(new THREE.Vector3(0, 0.6, 0));
+      sprite.scale.set(0.6, 0.6, 0.6);
+      scene.add(sprite);
+      takeawaySprites.push(sprite);
+      
+      const div = document.createElement('div');
+      div.className = 'takeaway-card';
+      div.innerHTML = `<div class="takeaway-title">Realization Phase ${i+1}</div><div class="takeaway-text">"${takeawayTexts[i]}"</div>`;
+      document.getElementById('ui-layer').appendChild(div);
+    });
+    const takeawayCards = document.querySelectorAll('.takeaway-card');
+
+    // Build unified sorted event list (nodes + takeaways merged and sorted by position)
+    const allEvents = [];
+    nodeTs.forEach((t, i) => allEvents.push({ t, type: 'node', idx: i }));
+    takeawayTs.forEach((t, i) => allEvents.push({ t, type: 'takeaway', idx: i }));
+    allEvents.sort((a, b) => a.t - b.t);
+
+    let scrollT = 0, smoothT = 0, activeCard = -1;
+
+    function getScrollProg() {
+      const max = document.getElementById('scroll-driver').scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(1, window.scrollY / max));
+    }
+    window.addEventListener('scroll', () => { scrollT = getScrollProg(); });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const T = clock.getElapsedTime();
+      smoothT += (scrollT - smoothT) * 0.038;
+
+      const camT = Math.min(smoothT * 0.94, 0.985); // Smooth unblocked travel
+      const camPt = curve.getPoint(camT);
+      const lkT = Math.min(camT + 0.036, 0.99);
+
+      camera.position.lerp(camPt, 0.15);
+      camera.lookAt(curve.getPoint(lkT));
+
+      camera.position.x += Math.sin(T * 0.33) * 0.024;
+      camera.position.y += Math.cos(T * 0.27) * 0.017;
+
+      const ho = 1 - Math.min(smoothT * 40, 1);
+      hero.style.opacity = ho;
+      hero.style.transform = `translate(-50%, calc(-50% - ${smoothT * 200}px))`;
+
+      const ci = Math.min(Math.floor(smoothT * TOTAL_CARDS), TOTAL_CARDS - 1);
+      chapEl.style.opacity = smoothT > 0.03 ? '1' : '0';
+      if (smoothT > 0.03) chapEl.textContent = `Chapter ${romans[ci]} — ${chapters[ci]}`;
+
+      progEl.style.width = (smoothT * 100).toFixed(1) + '%';
+
+      // --- Unified zone detection: exactly one card active at a time ---
+      // Build sorted list of all events (done once but evaluated per frame via index lookup)
+      // Find which zone camT belongs to using midpoints between adjacent events
+      let newC = -1;
+      let activeTake = -1;
+      for (let i = 0; i < allEvents.length; i++) {
+        const ev = allEvents[i];
+        const prevT = i > 0 ? allEvents[i - 1].t : 0;
+        const nextT = i < allEvents.length - 1 ? allEvents[i + 1].t : 1;
+        const zoneStart = (ev.t + prevT) / 2;
+        const zoneEnd   = (ev.t + nextT) / 2;
+        if (camT >= zoneStart && camT < zoneEnd) {
+          if (ev.type === 'node')     newC       = ev.idx;
+          if (ev.type === 'takeaway') activeTake = ev.idx;
+          break;
+        }
+      }
+      if (newC !== activeCard) {
+        if (activeCard >= 0 && activeCard < cards.length) cards[activeCard].classList.remove('active');
+        activeCard = newC;
+        if (activeCard >= 0 && activeCard < cards.length) cards[activeCard].classList.add('active');
+      }
+      takeawayCards.forEach((card, idx) => {
+        if (idx === activeTake) card.classList.add('active');
+        else card.classList.remove('active');
+      });
+      takeawaySprites.forEach((sp, idx) => {
+        sp.scale.setScalar(0.7 + 0.05 * Math.sin(T * 2 + idx));
+        if (idx === activeTake) {
+          sp.material.color.setHex(0xffffff);
+          sp.scale.setScalar(1.0 + 0.1 * Math.sin(T * 4));
+        } else {
+          sp.material.color.setHex(0xaaaaaa);
+        }
+      });
+
+      ringMeshes.forEach((ring, ri) => {
+        const hue = ring.userData.baseHue;
+        const lit = ring.userData.baseLit + 0.14 * Math.sin(T * 1.1 + ri * 0.24);
+        ring.material.color.setHSL(hue, 0.93, Math.min(lit, 0.92));
+        ring.material.opacity = 0.30 + 0.20 * Math.sin(T * 0.85 + ri * 0.26);
+      });
+
+      planetObjs.forEach((pd, pi) => {
+        const ang = T * pd.speed + pi * 1.4;
+        pd.planet.position.x = pd.base.x + Math.cos(ang) * pd.orb;
+        pd.planet.position.y = pd.base.y + Math.sin(ang) * pd.orb * 0.38;
+        pd.planet.rotation.y = T * 0.28 + pi;
+        pd.atmo.position.copy(pd.planet.position);
+      });
+
+      glowMeshes.forEach(g => {
+        g.lookAt(camera.position);
+        g.material.opacity = g.userData.baseOpacity * (1 + 0.65 * Math.sin(T * 1.55 + g.userData.idx * 1.1));
+      });
+
+      nodeMeshes.forEach((n, ni) => { n.scale.setScalar(1 + 0.18 * Math.sin(T * 1.4 + ni * 0.85)); });
+      scene.children.forEach(o => { if (o.userData.nebula) o.rotation.z += 0.00008; });
+
+      starL1.mat.opacity = 0.70 + 0.18 * Math.sin(T * 0.9);
+      starL2.mat.opacity = 0.52 + 0.22 * Math.sin(T * 0.7 + 0.8);
+      starL3.mat.opacity = 0.38 + 0.24 * Math.sin(T * 1.1 + 1.6);
+      starL1.pts.position.x = Math.sin(T * 0.038) * 0.6;
+      starL2.pts.position.x = Math.sin(T * 0.055) * 0.3;
+      starL3.pts.position.x = Math.sin(T * 0.072) * 0.15;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+
+</html>
